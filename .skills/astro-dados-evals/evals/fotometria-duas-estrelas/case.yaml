@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: fotometria-duas-estrelas
+expected_outcome: |
+  Fotometria de abertura com subtração de fundo por anel nas duas estrelas (coordenadas DS9 convertidas para numpy),
+  razão de fluxo próxima de 8, diferença de magnitude medida perto de 2,26 e comparação explícita com o catálogo,
+  em resumo.md.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: aglomerado-gaia-adql
+expected_outcome: |
+  Consulta ADQL de cone em torno de M 67 (RA ~132.8, Dec ~11.8) em gaiadr3.gaia_source com movimento próprio,
+  cor e magnitude; método de seleção por concentração em pmra x pmdec; CMD com eixo de magnitude invertido.

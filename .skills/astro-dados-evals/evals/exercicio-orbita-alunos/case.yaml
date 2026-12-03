@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: exercicio-orbita-alunos
+expected_outcome: |
+  Enunciado didático com conceito, código e verificação; gabarito executável com integrador simplético
+  (velocity Verlet ou equivalente) em unidades au/ano (GM = 4π²), checando as três leis e a energia,
+  e discutindo a escolha de Δt e a instabilidade do Euler.
