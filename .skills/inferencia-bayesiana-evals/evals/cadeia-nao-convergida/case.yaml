@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: cadeia-nao-convergida
+expected_outcome: |
+  Diagnóstico quantitativo (τ, ESS, R̂, trace) mostrando que a cadeia é curta demais e começou longe da
+  região típica; recomendação de rodar mais, descartar burn-in e reparametrizar a correlação forte; não publicar ainda.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: metalicidade-aglomerado
+expected_outcome: |
+  Modelo hierárquico (pooling parcial) com média μ e dispersão intrínseca τ; μ com incerteza; τ reportado
+  como limite/posterior larga dado J pequeno; análise de sensibilidade ao prior de τ; encolhimento comentado.
+context:
+  scaffold_script: place-files.sh
