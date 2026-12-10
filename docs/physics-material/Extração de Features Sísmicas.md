@@ -1,6 +1,6 @@
-Este arquivo cobre o passo que os outros materiais assumem como feito: **como medir** $\large \nu_{\max}$, $\large \Delta\nu$ e $\large \Delta\Pi_1$ a partir do que o satélite entrega, uma série de brilho no tempo. O que essas grandezas *significam* (relações de escala, modos p e g, RGB vs RC) está em [[Asterossismologia___Interior_Estelar]]. Aqui o foco é a medição, o que pode dar errado nela e como o resultado entra na tabela de features do Trilho B.
+Este arquivo cobre o passo que os outros materiais assumem como feito: **como medir** $\large \nu_{\max}$, $\large \Delta\nu$ e $\large \Delta\Pi_1$ a partir do que o satélite entrega, uma série de brilho no tempo. O que essas grandezas *significam* (relações de escala, modos p e g, RGB vs RC) está em [[Asterossismologia & Interior Estelar]]. Aqui o foco é a medição, o que pode dar errado nela e como o resultado entra na tabela de features do Trilho B.
 
-Para evitar repetição, este arquivo **não rederiva**: $\large \Delta\nu\propto\sqrt{\bar\rho}$, as relações de escala para $\large M$ e $\large R$, o padrão assintótico $\large \nu_{n,\ell}\approx\Delta\nu(n+\ell/2+\varepsilon)$, a fórmula de $\large \Delta\Pi_\ell$, o diagrama Kiel e a lista de armadilhas do RGB vs RC. Quando precisar delas, ele aponta para lá. Métricas, validação e SHAP estão em [[ML_Math]]; a lógica de catálogos, cross-match e cortes de qualidade está em [[Física_Observacional]].
+Para evitar repetição, este arquivo **não rederiva**: $\large \Delta\nu\propto\sqrt{\bar\rho}$, as relações de escala para $\large M$ e $\large R$, o padrão assintótico $\large \nu_{n,\ell}\approx\Delta\nu(n+\ell/2+\varepsilon)$, a fórmula de $\large \Delta\Pi_\ell$, o diagrama Kiel e a lista de armadilhas do RGB vs RC. Quando precisar delas, ele aponta para lá. Métricas, validação e SHAP estão em [[ML Math]]; a lógica de catálogos, cross-match e cortes de qualidade está em [[Física Observacional]].
 
 Constantes solares usadas nos exemplos (as mesmas do arquivo de asterossismologia): $\large \nu_{\max,\odot}\approx3090\ \mu\text{Hz}$, $\large \Delta\nu_\odot\approx135{,}1\ \mu\text{Hz}$.
 
@@ -388,7 +388,7 @@ Com dados reais, a leitura e a limpeza costumam ser feitas pelo `lightkurve` (`s
 2. Escolher 3 a 5 gigantes do Kepler com $\large \nu_{\max}$ e $\large \Delta\nu$ publicados, rodar o pipeline e comparar. Esperar discrepâncias da ordem de poucos por cento; uma diferença de dezenas de por cento indica bug.
 3. Rodar o `pySYD` nas mesmas estrelas e comparar com o pipeline próprio (a concordância entre os dois é um teste mais forte que a comparação com um só).
 4. Escalar para uma amostra, aplicar o corte de qualidade da seção anterior e montar a tabela de features.
-5. Só então passar ao classificador ([[ML_Math]]).
+5. Só então passar ao classificador ([[ML Math]]).
 
 **Decisão aberta.** Se o projeto vai **medir** $\large \nu_{\max}$ e $\large \Delta\nu$ ou **usá-los de catálogo**. Medir ensina o pipeline e dá incertezas próprias, mas custa semanas; usar catálogo é rápido e aceita as incertezas e o método do autor. Uma combinação razoável é medir numa subamostra pequena, para validar, e usar o catálogo no restante.
 

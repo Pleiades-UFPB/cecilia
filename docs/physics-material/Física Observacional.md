@@ -114,7 +114,8 @@ $$
 
 Ou seja, `parallax_over_error` é a razão sinal-ruído da paralaxe, e seu inverso é o erro fracionário na distância.
 
-![[paralaxe.png]]
+| ![[paralaxe.png\|200]] | ![[paralaxe2.png\|442]] |
+| ---------------------- | ----------------------------------------- |
 
 **Exemplo numérico**:
 
