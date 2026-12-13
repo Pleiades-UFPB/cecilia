@@ -10,10 +10,12 @@ uv run python scripts/perfil_interim.py
 
 Tabelas completas (uma linha por coluna, com faixa, ausentes, valores mais frequentes e justificativa):
 
-- Trilho A: [`outputs/perfil/trailA_perfil.md`](../../outputs/perfil/trailA_perfil.md) / `.csv` — 124 colunas, 7.751.078 estrelas
-- Trilho B: [`outputs/perfil/trailB_perfil.md`](../../outputs/perfil/trailB_perfil.md) / `.csv` — 138 colunas, 15.808 estrelas
+> `outputs/` não é versionado no git. Os arquivos abaixo só existem depois de rodar o comando acima.
+
+- Trilho A: `outputs/perfil/trailA_perfil.md` / `.csv` — 124 colunas, 7.751.078 estrelas
+- Trilho B: `outputs/perfil/trailB_perfil.md` / `.csv` — 138 colunas, 15.808 estrelas
 - Histogramas: `outputs/figures/perfil/{A,B}/{coluna}.png`, mostrando a faixa entre os percentis 1 e 99 com contagem em escala log
-- Contagem por subclasse LAMOST: [`outputs/perfil/trailA_subclasse.csv`](../../outputs/perfil/trailA_subclasse.csv)
+- Contagem por subclasse LAMOST: `outputs/perfil/trailA_subclasse.csv`
 
 A categoria de cada coluna está em `src/cecilia/limpeza/catalogo_colunas.py`, que é a fonte de verdade. Este relatório só resume.
 
