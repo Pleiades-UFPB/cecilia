@@ -284,26 +284,32 @@ Ou seja: com um único setor do TESS **não dá** para medir $\large \Delta\Pi_1
 import numpy as np
 from scipy.optimize import minimize
 
+
 def psd(x, dt):
     """PSD em ppm²/µHz de uma série uniforme x (ppm), passo dt (s)."""
     N = len(x)
     X = np.fft.rfft(x - x.mean())
-    nu = np.fft.rfftfreq(N, dt) * 1e6                  # µHz
-    return nu, 2 * dt * np.abs(X) ** 2 / N * 1e-6      # Parseval: sum(P)*dnu = var(x)
+    nu = np.fft.rfftfreq(N, dt) * 1e6  # µHz
+    return nu, 2 * dt * np.abs(X) ** 2 / N * 1e-6  # Parseval: sum(P)*dnu = var(x)
+
 
 def modelo_fundo(th, nu, nu_nyq):
     la, lb, lW, lH, numax, lsig = th
     a, b, W, H, sig = np.exp([la, lb, lW, lH, lsig])
-    eta2 = np.sinc(nu / (2 * nu_nyq)) ** 2             # np.sinc(x) = sin(pi x)/(pi x)
+    eta2 = np.sinc(nu / (2 * nu_nyq)) ** 2  # np.sinc(x) = sin(pi x)/(pi x)
     harvey = (2 * np.sqrt(2) / np.pi) * a**2 / b / (1 + (nu / b) ** 4)
-    return eta2 * (harvey + H * np.exp(-(nu - numax) ** 2 / (2 * sig**2))) + W
+    return eta2 * (harvey + H * np.exp(-((nu - numax) ** 2) / (2 * sig**2))) + W
+
 
 def ajusta_fundo(nu, P, nu_nyq, x0):
     m = (nu > 1) & (nu < nu_nyq)
-    nll = lambda th: np.sum(np.log(modelo_fundo(th, nu[m], nu_nyq))
-                            + P[m] / modelo_fundo(th, nu[m], nu_nyq))  # χ² com 2 gl.
-    return minimize(nll, x0, method="Nelder-Mead",
-                    options=dict(maxiter=4000, xatol=1e-3, fatol=1e-3)).x
+    nll = lambda th: np.sum(
+        np.log(modelo_fundo(th, nu[m], nu_nyq)) + P[m] / modelo_fundo(th, nu[m], nu_nyq)
+    )  # χ² com 2 gl.
+    return minimize(
+        nll, x0, method="Nelder-Mead", options=dict(maxiter=4000, xatol=1e-3, fatol=1e-3)
+    ).x
+
 
 def dnu_acf(nu, snr, numax, largura_env):
     """snr = P / fundo (sem envelope). Busca o pico da ACF perto do prior."""
