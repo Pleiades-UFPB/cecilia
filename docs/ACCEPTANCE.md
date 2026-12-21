@@ -40,6 +40,11 @@ Then o plano anterior tem SUMMARY.md e o STATE.md está atualizado
 **AC-02.1** Given uma consulta já executada, When executada novamente, Then lê do cache em `data/raw/` sem acessar a rede.
 **AC-02.2** Given cada arquivo em `data/raw/`, When o manifesto é consultado, Then registra origem, consulta/URL, data e número de linhas.
 **AC-02.3** Given o cross-match do Trilho A, When concluído, Then a taxa de associação e o número de fontes por classe espectral são reportados.
+**AC-02.4** Given `CECILIA_ESPELHO_SENHA` definida e o espelho acessível, When um script de aquisição precisa de um arquivo de `data/raw/` ausente, Then copia o arquivo do espelho, confere o SHA-256 contra o `SHA256SUMS` do espelho antes de colocá-lo em `data/raw/`, e não consulta Gaia/VizieR.
+**AC-02.5** Given o espelho fora do ar, sem o arquivo, sem senha ou `--fonte-original`, When um script de aquisição precisa de um arquivo ausente, Then avisa o motivo numa linha e consulta a fonte original; um arquivo com SHA-256 diferente é apagado e nunca fica em `data/raw/`.
+**AC-02.6** Given um arquivo obtido do espelho, When o manifesto local é lido, Then a linha traz fonte, consulta, data e linhas originais mais a URL do espelho, o SHA-256 e a data da cópia.
+**AC-02.7** Given `CECILIA_ESPELHO_SENHA` definida, When roda `python -m cecilia.data_assembly.espelho interim`, Then cada tabela de `interim/` ausente é baixada e verificada, as iguais ao espelho são puladas, e `data/interim/MANIFEST.jsonl` recebe as linhas correspondentes.
+**AC-02.8** Given qualquer uso do espelho, When os scripts rodam, Then a senha só é lida do ambiente e não aparece em argumentos de processo, logs, manifestos nem no repositório; uma resposta 401 encerra as tentativas ao espelho na execução.
 
 ## Fase 03 — Limpeza e features
 
