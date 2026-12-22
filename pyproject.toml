@@ -18,6 +18,7 @@ dependencies = [
     "matplotlib",
     "plotly",
     "duckdb>=2.0.0",
+    "tqdm",
 ]
 
 [dependency-groups]

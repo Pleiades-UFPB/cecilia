@@ -43,6 +43,8 @@ def fetch_gflux(ids: np.ndarray) -> None:
     if GFLUX_RAW.exists():
         print(f"{GFLUX_RAW.name} já existe, pulando consulta ao Gaia")
         return
+    if fetch_raw.do_espelho(GFLUX_RAW):
+        return
     fetch_raw.QUERIES["gflux"] = QUERY_GFLUX
     parts = []
     for i in range(0, len(ids), 20_000):

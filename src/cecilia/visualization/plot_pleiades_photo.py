@@ -74,7 +74,7 @@ BP_RP_MIN, BP_RP_MAX = -0.3, 3.0
 
 
 def fetch_cone() -> pd.DataFrame:
-    if not CONE_RAW.exists():
+    if not CONE_RAW.exists() and not fetch_raw.do_espelho(CONE_RAW):
         import astropy.units as u
         from astropy.coordinates import SkyCoord
         from astroquery.vizier import Vizier

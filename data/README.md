@@ -4,6 +4,16 @@ Nenhum arquivo de dados é versionado. Este manifesto é a fonte de verdade sobr
 
 Tudo em `data/raw/` é gerado por `uv run python -m cecilia.data_assembly.fetch_raw <etapa>` (ver a docstring para as etapas), exceto os dois arquivos das Plêiades, indicados na tabela. Cada arquivo gravado também ganha uma linha em `data/raw/MANIFEST.jsonl`, com a consulta ADQL/URL completa.
 
+## Espelho do grupo
+
+O grupo mantém um espelho com cópias byte a byte de `data/raw/` e `data/interim/`, seladas com SHA-256 (`SHA256SUMS` na raiz do espelho). Com a senha na variável de ambiente `CECILIA_ESPELHO_SENHA` (peça ao mantenedor; nunca no código nem no repositório), os scripts usam o espelho primeiro:
+
+- `fetch_raw`, `pleiades_region` e `plot_pleiades_photo` copiam do espelho cada arquivo de `raw/` que falta e só consultam Gaia/VizieR se o espelho estiver fora do ar, sem o arquivo ou sem senha. `--fonte-original` (no `fetch_raw`) ou `CECILIA_SEM_ESPELHO=1` ignoram o espelho.
+- `uv run python -m cecilia.data_assembly.espelho interim` baixa as tabelas prontas de `interim/`; não é preciso rodar `clean_sentinels` e `build_interim`, a menos que o código delas mude.
+- `uv run python -m cecilia.data_assembly.espelho status` compara `data/` local com o espelho (igual, DIFERENTE, ausente).
+
+Todo arquivo baixado é conferido contra o `SHA256SUMS` antes de ir para `data/`; um arquivo com hash diferente é descartado. No manifesto local, a linha de um arquivo copiado repete a origem original (fonte, consulta, data, linhas) e acrescenta `via` (URL do espelho), `sha256` e `copiado_em`. Uma senha recusada desliga o espelho até o fim da execução: o servidor bloqueia o endereço depois de muitas senhas erradas.
+
 ## Estrutura
 
 - `raw/` — cache exato das consultas remotas (Parquet). Nunca editar.

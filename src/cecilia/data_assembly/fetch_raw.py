@@ -10,12 +10,17 @@ Etapas (cada uma pode ser retomada; arquivos já existentes são pulados):
     gaia B      Gaia DR3 + 2MASS para os source_id do APOKASC-3
     all         todas as etapas acima
 
+Antes de consultar Gaia/VizieR, cada etapa tenta copiar o arquivo pronto do espelho do
+grupo (ver espelho.py), conferindo o SHA-256. Sem CECILIA_ESPELHO_SENHA, com o espelho fora
+do ar ou com --fonte-original, a etapa consulta a fonte original como sempre.
+
 Regras de data/raw/: guardar exatamente o que o serviço remoto devolveu. Os valores
 sentinela (-9999, -999, 99) ficam como vieram. Remover sentinelas, deduplicar e cruzar
 tabelas é trabalho de data/interim/.
 
 Toda saída gera uma linha em data/raw/MANIFEST.jsonl (arquivo, fonte, consulta/URL,
-data UTC, linhas). Essa é a fonte para a tabela de manifesto em data/README.md.
+data UTC, linhas). Essa é a fonte para a tabela de manifesto em data/README.md. Arquivos
+copiados do espelho repetem a linha original e acrescentam via, sha256 e copiado_em.
 """
 
 from __future__ import annotations
@@ -23,6 +28,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -34,6 +40,8 @@ import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
+
+from cecilia.data_assembly import espelho
 
 ROOT = Path(__file__).resolve().parents[3]  # raiz do repositório
 RAW = ROOT / "data" / "raw"
@@ -61,6 +69,11 @@ def record(path: Path, source: str, query: str, rows: int) -> None:
     }
     with MANIFEST.open("a") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def do_espelho(path: Path) -> bool:
+    """Tenta copiar `path` (dentro de data/raw/) do espelho; True se conseguiu."""
+    return espelho.obter(path.relative_to(RAW.parent).as_posix(), path, MANIFEST)
 
 
 # --------------------------------------------------------------------------- LAMOST
@@ -183,6 +196,12 @@ def fetch_lamost() -> None:
     if LAMOST_PARQUET.exists():
         log(f"{LAMOST_PARQUET.name} já existe, pulando LAMOST")
         return
+    if do_espelho(LAMOST_PARQUET):
+        # O ReadMe documenta as colunas; o dr11l.dat.gz só serve para gerar o Parquet.
+        readme = LAMOST_DIR / "ReadMe"
+        if not readme.exists():
+            do_espelho(readme)
+        return
     LAMOST_DIR.mkdir(parents=True, exist_ok=True)
     readme = LAMOST_DIR / "ReadMe"
     if not readme.exists():
@@ -257,6 +276,8 @@ APOKASC_PARQUET = RAW / "apokasc3_table4.parquet"
 def fetch_apokasc() -> None:
     if APOKASC_PARQUET.exists():
         log(f"{APOKASC_PARQUET.name} já existe, pulando")
+        return
+    if do_espelho(APOKASC_PARQUET):
         return
     from astroquery.vizier import Vizier
 
@@ -443,10 +464,19 @@ def run_chunk(kind: str, ids: np.ndarray, out: Path) -> int:
 
 
 def fetch_gaia(trail: str, chunk_size: int, workers: int) -> None:
+    chunk_dir = RAW / "gaia" / f"trail_{trail}"
+    finais = [RAW / f"gaia_dr3_trail{trail}_{kind}.parquet" for kind in ("source", "tmass")]
+    for out in finais:
+        if not out.exists():
+            do_espelho(out)
+    # Com os dois arquivos finais presentes e sem lotes locais (cópia do espelho ou de outro
+    # computador), não há o que refazer: remontar exigiria repetir todas as consultas.
+    if all(out.exists() for out in finais) and not any(chunk_dir.glob("*_*.parquet")):
+        log(f"Trilho {trail}: {', '.join(o.name for o in finais)} já existem, pulando")
+        return
     ids = trail_ids(trail)
     n_chunks = (len(ids) + chunk_size - 1) // chunk_size
     log(f"Trilho {trail}: {len(ids):,} source_id únicos, {n_chunks} lotes de {chunk_size:,}")
-    chunk_dir = RAW / "gaia" / f"trail_{trail}"
     chunk_dir.mkdir(parents=True, exist_ok=True)
     # Os ids de cada lote são salvos junto, para o lote ser reproduzível mesmo se a lista mudar.
     tasks = []
@@ -519,7 +549,14 @@ def main() -> None:
     ap.add_argument(
         "--workers", type=int, default=4, help="consultas simultâneas ao Gaia Archive (manter ≤ 4)"
     )
+    ap.add_argument(
+        "--fonte-original",
+        action="store_true",
+        help="não usa o espelho do grupo; consulta sempre Gaia/VizieR",
+    )
     a = ap.parse_args()
+    if a.fonte_original:
+        os.environ["CECILIA_SEM_ESPELHO"] = "1"
     if not 0 < a.chunk_size < ANON_ROW_LIMIT:
         ap.error(f"--chunk-size precisa estar entre 1 e {ANON_ROW_LIMIT - 1}")
     RAW.mkdir(parents=True, exist_ok=True)
