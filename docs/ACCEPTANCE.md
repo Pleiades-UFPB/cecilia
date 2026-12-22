@@ -45,6 +45,8 @@ Then o plano anterior tem SUMMARY.md e o STATE.md está atualizado
 **AC-02.6** Given um arquivo obtido do espelho, When o manifesto local é lido, Then a linha traz fonte, consulta, data e linhas originais mais a URL do espelho, o SHA-256 e a data da cópia.
 **AC-02.7** Given `CECILIA_ESPELHO_SENHA` definida, When roda `python -m cecilia.data_assembly.espelho interim`, Then cada tabela de `interim/` ausente é baixada e verificada, as iguais ao espelho são puladas, e `data/interim/MANIFEST.jsonl` recebe as linhas correspondentes.
 **AC-02.8** Given qualquer uso do espelho, When os scripts rodam, Then a senha só é lida do ambiente e não aparece em argumentos de processo, logs, manifestos nem no repositório; uma resposta 401 encerra as tentativas ao espelho na execução.
+**AC-02.9** Given `data/raw/docs/` vazio e as fontes (ou o espelho) acessíveis, When roda `python -m cecilia.data_assembly.fetch_raw docs`, Then a documentação oficial das colunas de cada tabela consultada fica em `data/raw/docs/` com uma linha por arquivo no manifesto, vinda do espelho quando possível; uma segunda execução não acessa a rede.
+**AC-02.10** Given uma das fontes de documentação fora do ar e o arquivo ausente no espelho, When roda a etapa `docs`, Then os demais arquivos são baixados, a falha é avisada com a URL, nenhum arquivo parcial fica em `data/raw/docs/` e a etapa termina com código diferente de 0.
 
 ## Fase 03 — Limpeza e features
 

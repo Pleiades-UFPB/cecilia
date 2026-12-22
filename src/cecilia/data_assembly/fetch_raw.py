@@ -8,6 +8,7 @@ Etapas (cada uma pode ser retomada; arquivos já existentes são pulados):
     apokasc     APOKASC-3 table4 (VizieR J/ApJS/276/69, espelho CfA)
     gaia A      Gaia DR3 + 2MASS para os source_id do LAMOST
     gaia B      Gaia DR3 + 2MASS para os source_id do APOKASC-3
+    docs        documentação oficial das colunas (data/raw/docs)
     all         todas as etapas acima
 
 Antes de consultar Gaia/VizieR, cada etapa tenta copiar o arquivo pronto do espelho do
@@ -74,6 +75,109 @@ def record(path: Path, source: str, query: str, rows: int) -> None:
 def do_espelho(path: Path) -> bool:
     """Tenta copiar `path` (dentro de data/raw/) do espelho; True se conseguiu."""
     return espelho.obter(path.relative_to(RAW.parent).as_posix(), path, MANIFEST)
+
+
+# --------------------------------------------------------------------------- documentação
+
+GAIA_DM = "https://gea.esac.esa.int/archive/documentation/{dr}/Gaia_archive/chap_datamodel"
+GAIA_FONTE = "Gaia DR3, modelo de dados oficial (ESA)"
+
+# Documentação oficial das colunas de cada tabela consultada, guardada como o serviço
+# devolveu (HTML, VOTable, texto). Assim ela vai para o espelho e continua disponível
+# quando o CDS/VizieR ou o arquivo Gaia estão fora do ar. O ReadMe do LAMOST (V/162)
+# já vem com a etapa lamost, em data/raw/lamost/ReadMe. URLs verificadas em 2026-12-21.
+# (arquivo em data/raw/docs, URL, fonte, o que documenta)
+DOCS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "vizier_I_355_ReadMe",
+        f"https://{VIZIER_CFA}/ftp/cats/I/355/ReadMe",
+        "Gaia DR3 (VizieR I/355)",
+        "gaia_dr3_pleiades_cone_G17.parquet (nomes do VizieR: Plx, RUWE, BP-RP...)",
+    ),
+    (
+        # O ReadMe do J/ApJS/276/69 dá 404 no CDS e no CfA; o cabeçalho VOTable traz
+        # nome, unidade e descrição das 52 colunas (e uma linha de dados).
+        "vizier_J_ApJS_276_69_table4.vot",
+        f"https://{VIZIER_CFA}/viz-bin/votable?-source=J/ApJS/276/69/table4&-out.max=1&-out.all",
+        "APOKASC-3 (Pinsonneault+ 2025, VizieR J/ApJS/276/69)",
+        "apokasc3_table4.parquet",
+    ),
+    (
+        # Fonte primária do APOKASC-3: tabela legível por máquina (MRT) publicada pela revista.
+        # O cabeçalho traz a descrição byte a byte e as notas (1)-(8) que o VOTable não tem;
+        # o arquivo inclui também as 15.808 linhas de dados (7,7 MB). A nota (9) do VizieR é a
+        # (8) daqui renumerada: o VizieR acrescentou uma nota (6) própria, sobre fDNu.
+        "apjsad9feft4_mrt.txt",
+        "https://content.cld.iop.org/journals/0067-0049/276/2/69/revision1/apjsad9feft4_mrt.txt",
+        "APOKASC-3 (Pinsonneault+ 2025, ApJS 276, 69; MRT da revista)",
+        "apokasc3_table4.parquet (notas (1)-(8) dos códigos de EvolSt, CatTab, AgeCat...)",
+    ),
+    (
+        "gaiadr3_gaia_source.html",
+        GAIA_DM.format(dr="GDR3") + "/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html",
+        GAIA_FONTE,
+        "colunas g.* de gaia_dr3_trail*_source.parquet e gaia_dr3_pleiades_gflux.parquet",
+    ),
+    (
+        "gaiadr3_astrophysical_parameters.html",
+        GAIA_DM.format(dr="GDR3")
+        + "/sec_dm_astrophysical_parameter_tables/ssec_dm_astrophysical_parameters.html",
+        GAIA_FONTE,
+        "colunas ap.* (GSP-Phot) de gaia_dr3_trail*_source.parquet",
+    ),
+    (
+        "gaiadr3_tmass_psc_xsc_best_neighbour.html",
+        GAIA_DM.format(dr="GDR3")
+        + "/sec_dm_cross-matches/ssec_dm_tmass_psc_xsc_best_neighbour.html",
+        GAIA_FONTE,
+        "colunas xm.* de gaia_dr3_trail*_tmass.parquet",
+    ),
+    (
+        "gaiadr3_tmass_psc_xsc_join.html",
+        GAIA_DM.format(dr="GDR3") + "/sec_dm_cross-matches/ssec_dm_tmass_psc_xsc_join.html",
+        GAIA_FONTE,
+        "colunas xj.* de gaia_dr3_trail*_tmass.parquet",
+    ),
+    (
+        # gaiadr1.tmass_original_valid só está documentada no modelo de dados do DR2.
+        "gaiadr1_tmass_original_valid.html",
+        GAIA_DM.format(dr="GDR2") + "/sec_dm_external_catalogues/ssec_dm_tmass_original_valid.html",
+        "Gaia DR2, modelo de dados oficial (ESA)",
+        "colunas tm.* (fotometria 2MASS) de gaia_dr3_trail*_tmass.parquet",
+    ),
+)
+
+
+def baixar_pequeno(url: str, dest: Path) -> bool:
+    """Baixa um arquivo pequeno via `.part`; False (sem deixar nada) se falhar."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    r = subprocess.run(["curl", "-fsSL", "--retry", "2", "--max-time", "120", "-o", str(part), url])
+    if r.returncode != 0:
+        part.unlink(missing_ok=True)
+        return False
+    part.rename(dest)
+    return True
+
+
+def fetch_docs() -> bool:
+    """Baixa a documentação das colunas para data/raw/docs; True se todos os arquivos existem."""
+    docs_dir = RAW / "docs"
+    ok = True
+    for nome, url, fonte, _documenta in DOCS:
+        path = docs_dir / nome
+        if path.exists():
+            log(f"{path.relative_to(ROOT)} já existe, pulando")
+            continue
+        if do_espelho(path):
+            continue
+        log(f"baixando {nome} de {url}")
+        if baixar_pequeno(url, path):
+            record(path, fonte, url, 0)
+        else:
+            log(f"falha ao baixar {url}; os outros arquivos seguem")
+            ok = False
+    return ok
 
 
 # --------------------------------------------------------------------------- LAMOST
@@ -543,7 +647,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("step", choices=["lamost", "apokasc", "gaia", "all"])
+    ap.add_argument("step", choices=["docs", "lamost", "apokasc", "gaia", "all"])
     ap.add_argument("trail", nargs="?", choices=["A", "B"])
     ap.add_argument("--chunk-size", type=int, default=20_000)
     ap.add_argument(
@@ -561,6 +665,9 @@ def main() -> None:
         ap.error(f"--chunk-size precisa estar entre 1 e {ANON_ROW_LIMIT - 1}")
     RAW.mkdir(parents=True, exist_ok=True)
 
+    docs_ok = True
+    if a.step in ("docs", "all"):
+        docs_ok = fetch_docs()  # rápida: vem antes das etapas longas
     if a.step in ("lamost", "all"):
         fetch_lamost()
     if a.step in ("apokasc", "all"):
@@ -572,6 +679,8 @@ def main() -> None:
     if a.step == "all":
         fetch_gaia("B", a.chunk_size, a.workers)
         fetch_gaia("A", a.chunk_size, a.workers)
+    if not docs_ok:
+        sys.exit("documentação das colunas incompleta: veja as falhas acima e rode de novo")
 
 
 if __name__ == "__main__":
