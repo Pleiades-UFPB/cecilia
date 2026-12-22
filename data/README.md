@@ -14,6 +14,29 @@ O grupo mantém um espelho com cópias byte a byte de `data/raw/` e `data/interi
 
 Todo arquivo baixado é conferido contra o `SHA256SUMS` antes de ir para `data/`; um arquivo com hash diferente é descartado. No manifesto local, a linha de um arquivo copiado repete a origem original (fonte, consulta, data, linhas) e acrescenta `via` (URL do espelho), `sha256` e `copiado_em`. Uma senha recusada desliga o espelho até o fim da execução: o servidor bloqueia o endereço depois de muitas senhas erradas.
 
+## Documentação das colunas
+
+`uv run python -m cecilia.data_assembly.fetch_raw docs` (também incluída em `all`) guarda em `data/raw/docs/` a documentação oficial das colunas de cada tabela consultada, exatamente como o serviço a devolve. Ela vai para o espelho junto com o resto de `data/raw/`, então continua disponível quando o CDS/VizieR ou o arquivo Gaia estão fora do ar. Cada arquivo tem uma linha no manifesto (`rows` = 0).
+
+| Arquivo | Documenta | Fonte |
+|---|---|---|
+| `raw/lamost/ReadMe` (etapa `lamost`) | `lamost_dr11_lrs.parquet` | VizieR V/162 |
+| `raw/docs/vizier_I_355_ReadMe` | `gaia_dr3_pleiades_cone_G17.parquet` (nomes do VizieR: `Plx`, `RUWE`, `BP-RP`…) | VizieR I/355 |
+| `raw/docs/vizier_J_ApJS_276_69_table4.vot` | `apokasc3_table4.parquet` | VizieR J/ApJS/276/69 (cabeçalho VOTable) |
+| `raw/docs/apjsad9feft4_mrt.txt` | `apokasc3_table4.parquet`: descrição byte a byte e notas (1)–(8); inclui as 15.808 linhas de dados (7,7 MB) | MRT da revista (Pinsonneault+ 2025, ApJS 276, 69), fonte primária |
+| `raw/docs/gaiadr3_gaia_source.html` | colunas `g.*` de `gaia_dr3_trail*_source.parquet` e `gaia_dr3_pleiades_gflux.parquet` | modelo de dados do Gaia DR3 (ESA) |
+| `raw/docs/gaiadr3_astrophysical_parameters.html` | colunas `ap.*` (GSP-Phot) de `gaia_dr3_trail*_source.parquet` | modelo de dados do Gaia DR3 (ESA) |
+| `raw/docs/gaiadr3_tmass_psc_xsc_best_neighbour.html` | colunas `xm.*` de `gaia_dr3_trail*_tmass.parquet` | modelo de dados do Gaia DR3 (ESA) |
+| `raw/docs/gaiadr3_tmass_psc_xsc_join.html` | colunas `xj.*` de `gaia_dr3_trail*_tmass.parquet` | modelo de dados do Gaia DR3 (ESA) |
+| `raw/docs/gaiadr1_tmass_original_valid.html` | colunas `tm.*` (fotometria 2MASS) de `gaia_dr3_trail*_tmass.parquet` | modelo de dados do Gaia DR2 (ESA) |
+
+Notas:
+
+- Os arquivos do trilho A/B vêm do arquivo Gaia, com os nomes de coluna dele (`parallax`, `ruwe`); o VizieR I/355 usa outros nomes (`Plx`, `RUWE`). Por isso as colunas do arquivo Gaia são documentadas pelo modelo de dados da ESA, e não pelo ReadMe do VizieR. As descrições do `TAP_SCHEMA` do Gaia foram descartadas por serem curtas demais ("Parallax").
+- O ReadMe do APOKASC-3 (J/ApJS/276/69) dava 404 no CDS e no CfA em 2026-12-21. O VOTable traz nome, unidade e descrição das 52 colunas; as notas vêm do MRT da revista, de onde o VizieR tirou a tabela. A numeração difere: o VizieR acrescentou uma nota (6) própria sobre `fDNu`, então as notas (7), (8) e (9) do VizieR são as (6), (7) e (8) do MRT. A (6) do VizieR é a única ainda não lida.
+- O VizieR renomeia alguns rótulos do MRT: `EvolState` → `EvolSt`, `ESSource` → `EvolSrc`, `logg-Spec` → `loggSpec`.
+- Os HTML são páginas inteiras: abra no navegador e procure o nome da coluna.
+
 ## Estrutura
 
 - `raw/` — cache exato das consultas remotas (Parquet). Nunca editar.
